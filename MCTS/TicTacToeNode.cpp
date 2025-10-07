@@ -162,21 +162,23 @@ void TicTacToeNode::Simulate(BOARD_SQUARE_STATE startingTurn)
 	//	AIRandom_Global	GetRandom01()		Will return a float between 0 and 1
 	//	AIRandom_Global	GetRandomValue()	Will return a value between 0 and the value provided
 
+	GameState currentGameState = getGameState();
+	setActivePlayer(startingTurn);
 
+	while (currentGameState.CheckWin() == false) {
+		std::vector<std::pair<int, int>> possibleMoves = currentGameState.GetPossibleMoves();
+		if (possibleMoves.size() <= 0) { break; }
 
+		int randomValue = AIRandom_Global::getInstance()->GetRandomValue(static_cast<int>(possibleMoves.size()));
+	
+		BOARD_SQUARE_STATE activePlayer = getActivePlayer();
+		GameAction newAction{ GameAction::GameAction(possibleMoves[randomValue].first, possibleMoves[randomValue].second, activePlayer) };
 
-	if (AIRandom_Global::getInstance()->GetRandom01() >= 0.5f)
-	{
-		simulationWinner = BOARD_SQUARE_STATE::CIRCLE;
+		currentGameState.SetAndApplyAction(newAction);
+		setActivePlayer(getOppositeMove(activePlayer));
 	}
-	else
-	{
-		simulationWinner = BOARD_SQUARE_STATE::CROSS;
-	}
-
-
-
-
+	
+	(currentGameState.CheckWin() == BOARD_SQUARE_STATE::CROSS) ? simulationWinner = BOARD_SQUARE_STATE::CROSS : simulationWinner = BOARD_SQUARE_STATE::CIRCLE;
 }
 
 
@@ -217,11 +219,14 @@ void TicTacToeNode::Backpropagate(int result)
 	//TASK TODO
 
 	// incerement visits
+	visits++;
+
 	// increment wins depending on result (1 = AI Win, 0 = Draw, -1 = Opponent (Player) Win)
+	if (result == 1) { wins++; }
 
 	// if the node has a parent, call parent-> Backpropagate with the results
 	// the node will be NULL if there is no parment
-
+	if (parent) { parent->Backpropagate(result); }
 
 
 
